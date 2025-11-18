@@ -1,162 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Web Design Layout</title>
+<meta charset="UTF-8" />
+<title>Boss Fight System</title>
 <style>
-    * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: 'Poppins', sans-serif;
-    }
-    body {
-        height: 100vh;
-        width: 100%;
-        background: #4a4a4a;
-        color: #fff;
-        overflow: hidden;
-        position: relative;
-    }
-    /* Header */
-    header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 20px 50px;
-        position: absolute;
-        width: 100%;
-        z-index: 10;
-    }
-    header .logo {
-        font-weight: bold;
-        font-size: 20px;
-        letter-spacing: 1px;
-    }
-    nav a {
-        text-decoration: none;
-        color: #fff;
-        margin-left: 30px;
-        font-weight: 500;
-        transition: 0.3s;
-    }
-    nav a:hover {
-        color: #f0c987;
-    }
-    .search-box {
-        border: 1px solid #fff;
-        padding: 5px 10px;
-        border-radius: 25px;
-        color: #fff;
-        background: transparent;
-    }
-    .search-box::placeholder {
-        color: #fff;
-    }
-    /* Main content */
-    .content {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        text-align: left;
-        max-width: 700px;
-        z-index: 5;
-    }
-    .content h1 {
-        font-size: 60px;
-        line-height: 1.2;
-        margin-bottom: 10px;
-    }
-    .content h1 span {
-        font-family: 'Cursive', sans-serif;
-        font-weight: normal;
-        font-size: 30px;
-    }
-    .content p {
-        font-size: 16px;
-        color: #ccc;
-        margin-bottom: 20px;
-    }
-    .btn {
-        padding: 12px 30px;
-        background: #fff;
-        color: #333;
-        border-radius: 25px;
-        text-decoration: none;
-        font-weight: 600;
-        transition: 0.3s;
-    }
-    .btn:hover {
-        background: #f0c987;
-        color: #000;
-    }
-    /* Curved layers background */
-    .layer {
-        position: absolute;
-        width: 150%;
-        height: 150%;
-        border-radius: 50%;
-        top: -20%;
-        left: -25%;
-        transform: rotate(-25deg);
-    }
-    .layer1 {
-        background: #1c1c1c;
-        z-index: 1;
-    }
-    .layer2 {
-        background: #333;
-        top: -15%;
-        left: -20%;
-        z-index: 2;
-    }
-    .layer3 {
-        background: #bca67a;
-        top: -10%;
-        left: -15%;
-        z-index: 3;
-    }
-    /* Right-side text */
-    .side-text {
-        position: absolute;
-        right: 50px;
-        top: 50%;
-        transform: translateY(-50%);
-        text-align: right;
-        color: #fff;
-        line-height: 1.6;
-    }
+  body { margin:0; background:#111; overflow:hidden; }
+  #game { position:relative; width:100vw; height:100vh; background:#222; }
+  .player, .boss { position:absolute; width:60px; height:60px; border-radius:8px; }
+  .player { background:#4cf; bottom:40px; left:40px; }
+  .boss { background:#f44; top:80px; right:80px; width:120px; height:120px; }
+  .proj { position:absolute; width:20px; height:20px; background:#ff0; border-radius:50%; }
+  #hpBar, #bossHpBar { position:absolute; left:20px; height:20px; background:#0f0; }
+  #hpBar { top:20px; width:200px; }
+  #bossHpBar { top:50px; width:400px; }
+  #ui { position:absolute; top:10px; left:10px; color:white; font-family:Arial; }
 </style>
 </head>
 <body>
-
-<div class="layer layer1"></div>
-<div class="layer layer2"></div>
-<div class="layer layer3"></div>
-
-<header>
-    <div class="logo">YOUR LOGO</div>
-    <nav>
-        <a href="#">Home</a>
-        <a href="#">About</a>
-        <a href="#">Company</a>
-        <a href="#">Services</a>
-        <a href="#">Contact</a>
-        <input type="text" class="search-box" placeholder="Search">
-    </nav>
-</header>
-
-<div class="content">
-    <h1>web Design <span>Layout</span></h1>
-    <p>Lorem ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.</p>
-    <a href="#" class="btn">Get Started</a>
+<div id="game">
+  <div id="player" class="player"></div>
+  <div id="boss" class="boss"></div>
+  <div id="ui">
+    <div>Player HP</div>
+    <div id="hpBar"></div>
+    <div>Boss HP</div>
+    <div id="bossHpBar"></div>
+  </div>
 </div>
 
-<div class="side-text">
-    Internet<br>Network<br>Data
-</div>
+<script>
+const game = document.getElementById('game');
+const player = document.getElementById('player');
+const boss = document.getElementById('boss');
+const hpBar = document.getElementById('hpBar');
+const bossHpBar = document.getElementById('bossHpBar');
 
+let playerHP = 100;
+let bossHP = 300;
+let speed = 6;
+let keys = {};
+
+// player movement
+window.addEventListener('keydown', e => keys[e.key] = true);
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+function movePlayer() {
+  let x = player.offsetLeft;
+  let y = player.offsetTop;
+
+  if(keys['a']) x -= speed;
+  if(keys['d']) x += speed;
+  if(keys['w']) y -= speed;
+  if(keys['s']) y += speed;
+
+  x = Math.max(0, Math.min(window.innerWidth - player.clientWidth, x));
+  y = Math.max(0, Math.min(window.innerHeight - player.clientHeight, y));
+
+  player.style.left = x + 'px';
+  player.style.top = y + 'px';
+}
+
+// shooting
+window.addEventListener('click', shoot);
+function shoot(e) {
+  const proj = document.createElement('div');
+  proj.className = 'proj';
+  proj.style.left = player.offsetLeft + 20 + 'px';
+  proj.style.top = player.offsetTop + 20 + 'px';
+  game.appendChild(proj);
+
+  const angle = Math.atan2(e.clientY - player.offsetTop, e.clientX - player.offsetLeft);
+  const vx = Math.cos(angle) * 10;
+  const vy = Math.sin(angle) * 10;
+
+  let interval = setInterval(() => {
+    proj.style.left = proj.offsetLeft + vx + 'px';
+    proj.style.top = proj.offsetTop + vy + 'px';
+
+    if (collision(proj, boss)) {
+      bossHP -= 10;
+      updateHP();
+      proj.remove();
+      clearInterval(interval);
+    }
+
+    if (proj.offsetLeft < 0 || proj.offsetLeft > innerWidth || proj.offsetTop < 0 || proj.offsetTop > innerHeight) {
+      proj.remove();
+      clearInterval(interval);
+    }
+  }, 20);
+}
+
+// boss attacks
+function bossAttack() {
+  const proj = document.createElement('div');
+  proj.className = 'proj';
+  proj.style.background = '#f00';
+  proj.style.left = boss.offsetLeft + 'px';
+  proj.style.top = boss.offsetTop + 'px';
+  game.appendChild(proj);
+
+  const angle = Math.atan2(player.offsetTop - boss.offsetTop, player.offsetLeft - boss.offsetLeft);
+  const vx = Math.cos(angle) * 6;
+  const vy = Math.sin(angle) * 6;
+
+  let interval = setInterval(() => {
+    proj.style.left = proj.offsetLeft + vx + 'px';
+    proj.style.top = proj.offsetTop + vy + 'px';
+
+    if (collision(proj, player)) {
+      playerHP -= 10;
+      updateHP();
+      proj.remove();
+      clearInterval(interval);
+    }
+  }, 20);
+}
+setInterval(bossAttack, 1000);
+
+// collision box
+function collision(a, b) {
+  return !(
+    a.offsetLeft + a.clientWidth < b.offsetLeft ||
+    a.offsetLeft > b.offsetLeft + b.clientWidth ||
+    a.offsetTop + a.clientHeight < b.offsetTop ||
+    a.offsetTop > b.offsetTop + b.clientHeight
+  );
+}
+
+function updateHP() {
+  hpBar.style.width = playerHP * 2 + 'px';
+  bossHpBar.style.width = bossHP * (400/300) + 'px';
+
+  if (playerHP <= 0) alert("You died!");
+  if (bossHP <= 0) alert("Boss defeated!");
+}
+
+function loop() {
+  movePlayer();
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
 </body>
 </html>
